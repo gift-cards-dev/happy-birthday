@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كل سنة وإنتي طيبة يا جميل ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #0e0b0d;
+      --bg-card: #1a1216;
+      --gold: #d4af37;
+      --gold-light: #f3dc8d;
+      --burgundy: #5e1427;
+      --paper: #fdf6e9;
+      --text-dark: #2a1218;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(212, 175, 55, 0.16), transparent 55%),
+        radial-gradient(circle at bottom, rgba(94, 20, 39, 0.45), transparent 60%),
+        var(--bg-dark);
+      color: var(--gold-light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .music-toggle {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      z-index: 50;
+      background: rgba(26, 18, 22, 0.85);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .music-toggle:hover {
+      background: var(--gold);
+      color: var(--bg-dark);
+      transform: translateY(-1px);
+    }
+
+    .title {
+      font-family: 'Amiri', serif;
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      text-align: center;
+      margin-bottom: 10px;
+      text-shadow: 0 4px 18px rgba(212, 175, 55, 0.35);
+    }
+
+    .subtitle {
+      font-size: 0.98rem;
+      color: #d8c7a3;
+      margin-bottom: 42px;
+      text-align: center;
+    }
+
+    /* الظرف */
+    .envelope-wrapper {
+      position: relative;
+      width: min(360px, 92vw);
+      height: 230px;
+      perspective: 1000px;
+      cursor: pointer;
+      margin-top: 24px;
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #2b181f, #180e12);
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+      z-index: 1;
+    }
+
+    /* ورقة الرسالة داخل الظرف */
+    .letter {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      height: 190px;
+      background: var(--paper);
+      color: var(--text-dark);
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+      z-index: 2;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), height 0.7s ease;
+    }
+
+    .letter p {
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.75;
+      color: var(--burgundy);
+    }
+
+    .letter .sign {
+      margin-top: 12px;
+      font-family: 'Amiri', serif;
+      font-size: 1.15rem;
+      color: #6b4e16;
+    }
+
+    /* واجهة الظرف السفلية */
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      overflow: hidden;
+      border-radius: 14px;
+    }
+
+    .envelope-front::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 115px 0 115px 180px;
+      border-color: transparent transparent #231319 #2d1820;
+    }
+
+    .envelope-front::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 115px 180px 115px 0;
+      border-color: transparent #2d1820 #231319 transparent;
+    }
+
+    /* غطاء الظرف العلوي */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 0;
+      border-style: solid;
+      border-width: 125px 180px 0 180px;
+      border-color: var(--burgundy) transparent transparent transparent;
+      transform-origin: top center;
+      transition: transform 0.65s ease, z-index 0.3s ease;
+      z-index: 4;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+    }
+
+    /* الختم الذهبي */
+    .seal {
+      position: absolute;
+      top: 96px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, var(--gold-light), var(--gold) 65%, #8f6b14 100%);
+      color: var(--bg-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      z-index: 5;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    /* حالة الفتح */
+    .envelope-wrapper.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope-wrapper.open .seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.4);
+      pointer-events: none;
+    }
+
+    .envelope-wrapper.open .letter {
+      transform: translateY(-120px);
+      height: 215px;
+      z-index: 6;
+    }
+
+    .action-btn {
+      margin-top: 38px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: var(--bg-dark);
+      border: none;
+      border-radius: 999px;
+      padding: 12px 32px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(212, 175, 55, 0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      z-index: 10;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(212, 175, 55, 0.45);
+    }
+
+    @media (max-width: 400px) {
+      .envelope-flap {
+        border-width: 118px 46vw 0 46vw;
+      }
+      .envelope-front::before {
+        border-width: 115px 0 115px 46vw;
+      }
+      .envelope-front::after {
+        border-width: 115px 46vw 115px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 🎵 ضعي ملف أغنية "كل سنة وإنت قلبي" في نفس المجلد باسم song.mp3 -->
+  <audio id="bg-music" loop>
+    <source src="song.mp3" type="audio/mpeg" />
+  </audio>
+
+  <button id="music-btn" class="music-toggle" type="button">🎵 تشغيل الأغنية</button>
+
+  <h1 class="title">رسالة ليكي في يومك ✨</h1>
+  <p class="subtitle">اضغطي على الظرف عشان تشوفي مفاجأتك</p>
+
+  <div id="envelope" class="envelope-wrapper" role="button" aria-label="افتحي الظرف">
+    <div class="envelope-back"></div>
+
+    <div class="letter">
+      <p>
+        كل سنه وانتى طيبه ي جميل وان شاء الله السنه الجايه تكونى محققه الل عازاه
+      </p>
+      <div class="sign">✨ مع كل حبي ✨</div>
+    </div>
+
+    <div class="envelope-front"></div>
+    <div class="envelope-flap"></div>
+    <div class="seal">♥</div>
+  </div>
+
+  <button id="open-btn" class="action-btn" type="button">💌 افتحي الظرف</button>
+
+  <script>
+    const envelope = document.getElementById('envelope');
+    const openBtn = document.getElementById('open-btn');
+    const musicBtn = document.getElementById('music-btn');
+    const bgMusic = document.getElementById('bg-music');
+
+    // الكونفيتي الذهبي والعنابي
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let pieces = [];
+    let animId = null;
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const colors = ['#d4af37', '#f3dc8d', '#ffffff', '#8c1d39', '#fdf6e9'];
+
+    function launchConfetti(count = 130) {
+      for (let i = 0; i < count; i++) {
+        pieces.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * 80,
+          w: 6 + Math.random() * 7,
+          h: 4 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 3,
+          vy: 2 + Math.random() * 3.8,
+          angle: Math.random() * Math.PI * 2,
+          vAngle: (Math.random() - 0.5) * 0.14
+        });
+      }
+      if (!animId) animate();
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.angle += p.vAngle;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      pieces = pieces.filter(p => p.y < canvas.height + 30);
+      if (pieces.length > 0) {
+        animId = requestAnimationFrame(animate);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        animId = null;
+      }
+    }
+
+    function toggleEnvelope() {
+      const isOpen = envelope.classList.toggle('open');
+      if (isOpen) {
+        openBtn.textContent = '✨ اقفلي الظرف';
+        launchConfetti(140);
+        if (bgMusic.paused) {
+          bgMusic.play().then(() => {
+            musicBtn.textContent = '⏸️ إيقاف الأغنية';
+          }).catch(() => {});
+        }
+      } else {
+        openBtn.textContent = '💌 افتحي الظرف';
+      }
+    }
+
+    envelope.addEventListener('click', toggleEnvelope);
+    openBtn.addEventListener('click', toggleEnvelope);
+
+    musicBtn.addEventListener('click', () => {
+      if (bgMusic.paused) {
+        bgMusic.play().then(() => {
+          musicBtn.textContent = '⏸️ إيقاف الأغنية';
+        }).catch(() => {
+          alert('ضعي ملف الأغنية باسم song.mp3 في نفس المجلد مع الصفحة.');
+        });
+      } else {
+        bgMusic.pause();
+        musicBtn.textContent = '🎵 تشغيل الأغنية';
+      }
+    });
+  </script>
+</body>
+</html>
